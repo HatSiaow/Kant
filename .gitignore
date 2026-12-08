@@ -1,0 +1,37 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Agent and tooling scratch that must never be committed
+.dsh/state/
+.dsh/logs/
+.dsh/tmp/
+*.log
+
+# Credentials and local environment — never commit these
+.env
+.env.*
+*.pem
+*.key
+credentials*
+.secrets/
+
+# Python (for the implementation phase)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node (for the implementation phase)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Local overrides
+*.local
