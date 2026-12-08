@@ -1,31 +1,29 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (unratified template) → 1.0.0
+Version change: 1.0.0 → 1.1.0
 
-Bump rationale: MAJOR — initial ratification. The constitution was an unfilled
-placeholder; every principle is newly defined.
+Bump rationale: MINOR — a new principle (VII) is added and the purpose of the
+project is stated as a governing intent. No existing principle is removed,
+redefined, or weakened.
 
 Modified principles:
-  - [PRINCIPLE_1_NAME]        → I. Verification Before Trust (NON-NEGOTIABLE)
-  - [PRINCIPLE_2_NAME]        → II. Never Delete Knowledge (NON-NEGOTIABLE)
-  - [PRINCIPLE_3_NAME]        → III. Attested Is Not Verified
-  - [PRINCIPLE_4_NAME]        → IV. No Silent Omission
-  - [PRINCIPLE_5_NAME]        → V. The Owner Decides
-  - (new)                     → VI. Vendor-Neutral, Organisation-Owned
-  - [SECTION_2_NAME]          → Additional Constraints
-  - [SECTION_3_NAME]          → Development Workflow & Quality Gates
+  - (unnumbered)             → Purpose (new governing-intent section)
+  - (new)                     → VII. Agentic and AI-Native (NON-NEGOTIABLE)
 
-Added sections: Core Principles (I–VI), Additional Constraints,
-  Development Workflow & Quality Gates, Governance.
+Added sections: Purpose; Core Principle VII.
 
-Removed sections: none (template placeholders replaced).
+Removed sections: none.
+
+Amended constraints:
+  - Additional Constraints    → added "Agent proposes, code commits"
+  - Additional Constraints    → added "Machine first, human legible"
+  - Governance                → added amendment record for v1.1.0
 
 Deferred TODOs:
-  TODO(RATIFIED_BY_GOVERNANCE) — no named approver recorded at ratification.
-    Ratification is recorded as the project initiator (HatSiaow) via the
-    initiating session on 2026-02-14. Replace with a named governance body
-    once one exists.
+  TODO(RATIFIED_BY_GOVERNANCE) — carried forward from v1.0.0. No named
+    governance body recorded at ratification; recorded as the project
+    initiator (HatSiaow) via the initiating session on 2026-02-14.
 -->
 
 # Kant Constitution
@@ -38,6 +36,22 @@ The principles below are non-negotiable. They resolved a specific, foreseeable f
 a semantic layer that is *plausible* but *unverified* is worse than no semantic layer,
 because people stop checking it. A plan, task, or implementation that violates a
 principle is wrong regardless of how well it works.
+
+## Purpose
+
+The harness exists to reduce two costs that compound over time:
+
+- **Tech debt.** Every definition re-derived, every join rediscovered, and every naming
+  convention renegotiated is debt that compounds silently. The harness captures that
+  knowledge once, proves it, and keeps it current so it does not have to be re-earned.
+- **Cognitive load.** A person should not need to hold the key-resolution paths, grain
+  definitions, and metric semantics of an entire estate in their head; nor should they
+  need to read a hundred query scripts to answer one question. The harness exists so that
+  what a consumer needs is *retrievable on demand*, and so that retrieval costs a
+  question rather than a search.
+
+Reducing cognitive load is a product requirement, not a documentation aspiration. A
+capability that is provable but painful to use has failed this purpose.
 
 ## Core Principles
 
@@ -161,6 +175,41 @@ Rationale: an ontology welded to one vendor is not an asset, it is a dependency.
 matters more for a project expected to outlive both the platform it was captured from and
 the tool that captured it.
 
+### VII. Agentic and AI-Native (NON-NEGOTIABLE)
+
+**Automation is the default. Every part of the harness MUST be operable, composable, and
+verifiable by a machine first, and by a person second.**
+
+Rules:
+
+- **Every operation is a command.** Each capability MUST be invocable non-interactively
+  from a command line, with a machine-readable output mode covering status, results, and
+  failures. A capability reachable only through an interactive prompt is not exposed.
+- **Agents are first-class callers.** Any operation an agent may perform MUST be
+  expressible as a typed, documented call with a defined contract. The harness MUST NOT
+  require a privileged interactive session to do its work.
+- **Bounded, not unbounded, autonomy.** The harness MUST expose automation as discrete
+  stages with explicit entry and exit conditions that an agent can chain — it MUST NOT
+  require a supervisor to hold a long-lived session to complete a unit of work.
+- **Generated content is untrusted at the boundary.** Anything a model produces MUST be
+  validated against a contract on entry and MUST NOT be written to trusted storage by the
+  component that generated it. Generation and committing MUST be separate steps, so an
+  agent cannot both decide and persist.
+- **Least privilege over convenience.** The component that can reach a source system MUST
+  have read-only access where the task permits, and the component that can write trusted
+  storage MUST NOT be the one calling a model.
+- **The AI native path must remain the verified path.** Agentic convenience MUST NOT
+  become a route around Principle I. If automation cannot prove an assertion, it MUST NOT
+  store it as proven — being machine-generated earns no exception.
+
+Rationale: an AI-native harness is one an agent can drive without a human stepping in at
+each stage, which is only safe if the machine-facing surface is also the constrained
+surface. Combining V (owner decides) with VII means the owner intervenes on *judgement*,
+not on mechanics: the mechanics are automatable precisely because proofs are
+deterministic and generation is quarantined behind validation. The two principles are
+complementary, not opposed — automation raises throughput, and the untrusted-boundary
+rule keeps that throughput from importing unverified content at scale.
+
 ## Additional Constraints
 
 - **Read-only against sources.** The harness observes and proves. It MUST NOT modify
@@ -176,6 +225,14 @@ the tool that captured it.
 - **Credentials never in the repository.** Platform credentials, connection strings, and
   secrets MUST NOT be committed. Version control is the store of record for *ontology
   content*, never for credentials.
+- **Agent proposes, code commits.** The model-facing stage MUST emit validated proposals
+  only. A deterministic, non-model component MUST own writes to trusted storage. No
+  design may give a model-bearing component both the ability to decide content and the
+  ability to persist it.
+- **Machine first, human legible.** Every machine-readable output MUST have a
+  human-readable counterpart, and every human-readable output MUST be derivable from
+  machine-readable data rather than authored separately. Neither form may be the only
+  source of truth, so a person can always audit what an agent acted on.
 
 ## Development Workflow & Quality Gates
 
@@ -191,6 +248,9 @@ the tool that captured it.
 - **The negative path is a first-class test.** Every capability that can be trusted MUST
   have a test proving it refuses what should not be trusted. A suite that only proves
   success is incomplete.
+- **Agent-driven end-to-end coverage.** Each capability MUST be exercisable end to end
+  from a non-interactive command, with no manual step implied. A feature that only works
+  when a person drives it interactively is not accepted.
 - **Amendments are attributable.** Any change to this constitution is a reviewed change
   with a stated reason and a version increment.
 
@@ -202,8 +262,8 @@ be revised.
 
 **Amendment procedure.** Propose the amendment with its reason; determine the version
 increment; update this document; commit as a reviewed change. Amendments that weaken
-Principle I or II require explicit justification and MUST be recorded in this document's
-version history.
+Principles I, II, or VII require explicit justification and MUST be recorded in this
+document's version history.
 
 **Versioning policy.** Semantic versioning:
 
@@ -214,6 +274,7 @@ version history.
 **Compliance review.** Every plan records a constitution check. Every review of an
 implementation verifies that the principles were not violated indirectly — particularly
 Principles I and II, which are easiest to breach subtly, by accepting an unproven claim or
-by cleaning up an assertion that failed.
+by cleaning up an assertion that failed, and Principle VII, which is easiest to breach by
+giving a model-bearing component write access to trusted storage for convenience.
 
-**Version**: 1.0.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-02-14
+**Version**: 1.1.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-02-14
