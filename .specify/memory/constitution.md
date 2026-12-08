@@ -1,7 +1,7 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
+Version change: 1.0.0 → 1.1.1
 
 Bump rationale: MINOR — a new principle (VII) is added and the purpose of the
 project is stated as a governing intent. No existing principle is removed,
@@ -20,10 +20,7 @@ Amended constraints:
   - Additional Constraints    → added "Machine first, human legible"
   - Governance                → added amendment record for v1.1.0
 
-Deferred TODOs:
-  TODO(RATIFIED_BY_GOVERNANCE) — carried forward from v1.0.0. No named
-    governance body recorded at ratification; recorded as the project
-    initiator (HatSiaow) via the initiating session on 2026-02-14.
+Deferred TODOs: none. Ratification attribution resolved to HatSiaow (v1.1.1).
 -->
 
 # Kant Constitution
@@ -265,6 +262,10 @@ increment; update this document; commit as a reviewed change. Amendments that we
 Principles I, II, or VII require explicit justification and MUST be recorded in this
 document's version history.
 
+**Ratification.** This constitution is ratified and amended by **HatSiaow**, who holds
+approval authority for principles and amendments. Where the project later acquires a
+broader governance body, that body assumes this authority by amendment.
+
 **Versioning policy.** Semantic versioning:
 
 - MAJOR — a principle removed, redefined, or weakened.
@@ -277,4 +278,4 @@ Principles I and II, which are easiest to breach subtly, by accepting an unprove
 by cleaning up an assertion that failed, and Principle VII, which is easiest to breach by
 giving a model-bearing component write access to trusted storage for convenience.
 
-**Version**: 1.1.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-02-14
+**Version**: 1.1.1 | **Ratified**: 2026-02-14 by HatSiaow | **Last Amended**: 2026-02-14
