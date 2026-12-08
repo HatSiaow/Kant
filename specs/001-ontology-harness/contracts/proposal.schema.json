@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kant.local/schemas/proposal.schema.json",
+  "title": "Kant draft proposal",
+  "description": "The ONLY shape the model-bearing 'draft' stage may emit. A proposal is untrusted at the boundary (Constitution VII): it cannot carry a trust level, cannot carry evidence, and cannot name a storage path. Validation happens before anything reaches the repository.",
+  "type": "object",
+  "required": ["kind", "product", "produced_by", "produced_at", "confidence", "evidence_basis"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["entity", "attribute", "relationship", "resolution-path", "metric"]
+    },
+    "product": { "$ref": "#/$defs/slug" },
+    "proposed_id": {
+      "$ref": "#/$defs/slug",
+      "description": "Business identity the model suggests. The renderer derives the real storage identity; this is advisory only."
+    },
+
+    "produced_by": {
+      "type": "string",
+      "description": "Must name the generating component, e.g. 'draft:copilot'. Never a person — a person attesting is a different kind of record."
+    },
+    "produced_at": { "type": "string", "format": "date-time" },
+
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"],
+      "description": "The model's self-assessment. Advisory only; carries no trust and must not be surfaced as if it did."
+    },
+    "evidence_basis": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/basis" },
+      "description": "What this proposal rests on. A proposal with no stated basis is rejected (FR-002, Constitution I)."
+    },
+    "rationale": { "type": "string" },
+    "open_questions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Unresolved business decisions this proposal raised (FR-021). Preserved, never guessed away."
+    },
+
+    "entity": { "$ref": "#/$defs/entityPayload" },
+    "attribute": { "$ref": "#/$defs/attributePayload" },
+    "relationship": { "$ref": "#/$defs/relationshipPayload" },
+    "resolution_path": { "$ref": "#/$defs/pathPayload" },
+    "metric": { "$ref": "#/$defs/metricPayload" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "entity" } }, "required": ["kind"] },
+      "then": { "required": ["entity"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "attribute" } }, "required": ["kind"] },
+      "then": { "required": ["attribute"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "relationship" } }, "required": ["kind"] },
+      "then": { "required": ["relationship"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "resolution-path" } }, "required": ["kind"] },
+      "then": { "required": ["resolution_path"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "metric" } }, "required": ["kind"] },
+      "then": { "required": ["metric"] }
+    }
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "basis": {
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": ["declared_constraint", "profiling", "query_history", "metadata", "documentation"],
+          "description": "Where the proposal's support comes from. Note: none of these is proof. Proof is the verify stage's job."
+        },
+        "detail": { "type": "string" }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": ["entity", "attribute"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "$ref": "#/$defs/slug" },
+        "attribute": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "physicalRef": {
+      "type": "object",
+      "required": ["relation", "column"],
+      "additionalProperties": false,
+      "properties": {
+        "relation": { "type": "string", "minLength": 1 },
+        "column": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entityPayload": {
+      "type": "object",
+      "required": ["name", "description", "grain", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "grain": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/physicalRef" }
+        },
+        "synonyms": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "attributePayload": {
+      "type": "object",
+      "required": ["entity", "display_name", "column", "is_identifier"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "$ref": "#/$defs/slug" },
+        "display_name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9]*(?: [A-Za-z0-9][A-Za-z0-9]*)*$",
+          "description": "Human label with spaces, first word capitalised. Display labels are normalised by the renderer, not trusted verbatim."
+        },
+        "column": { "type": "string", "minLength": 1 },
+        "semantics": { "type": "string" },
+        "is_identifier": { "type": "boolean" },
+        "pii": { "type": "boolean", "default": false }
+      }
+    },
+    "relationshipPayload": {
+      "type": "object",
+      "required": ["from", "to", "kind_of", "cardinality", "join_sql"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" },
+        "kind_of": { "type": "string", "enum": ["declared_fk", "inferred_fk", "semantic"] },
+        "cardinality": { "type": "string", "enum": ["many_to_one", "one_to_one", "many_to_many"] },
+        "join_sql": { "type": "string", "minLength": 1 }
+      }
+    },
+    "pathPayload": {
+      "type": "object",
+      "required": ["intent", "source", "target", "hop_relationships"],
+      "additionalProperties": false,
+      "properties": {
+        "intent": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/endpoint" },
+        "target": { "$ref": "#/$defs/endpoint" },
+        "hop_relationships": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/slug" },
+          "description": "Ordered relationship ids. Each referenced relationship needs its own successful proof before the path can be verified."
+        }
+      }
+    },
+    "metricPayload": {
+      "type": "object",
+      "required": ["definition", "sql", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "definition": { "type": "string", "minLength": 1 },
+        "sql": { "type": "string", "minLength": 1 },
+        "owner": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

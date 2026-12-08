@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kant.local/schemas/ontology-frontmatter.schema.json",
+  "title": "Kant ontology front-matter",
+  "description": "Validates the YAML front-matter of every ontology file in the repository. Enforces Constitution I (evidence required for verified), II (no delete state), III (attested and verified are distinct), and V/FR-024 (provenance mandatory).",
+  "type": "object",
+  "required": ["kind", "id", "product", "verification", "produced_by", "produced_at"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["entity", "attribute", "relationship", "resolution-path", "metric", "data-product", "open-question"]
+    },
+    "id": { "$ref": "#/$defs/slug" },
+    "product": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+
+    "verification": {
+      "type": "string",
+      "enum": ["proposed", "verified", "attested", "stale", "retired"],
+      "description": "Trust level. Never defaulted. 'verified' and 'attested' are permanently distinct (Constitution III). 'retired' archives; nothing is deleted (Constitution II)."
+    },
+
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" },
+      "description": "Required when verification is 'verified'."
+    },
+
+    "attested_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Named person. Required when verification is 'attested' (Constitution III)."
+    },
+
+    "produced_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Person or component that produced this assertion (FR-024)."
+    },
+    "produced_at": { "$ref": "#/$defs/timestamp" },
+    "verified_at": { "$ref": "#/$defs/timestamp" },
+    "last_known_good_at": {
+      "$ref": "#/$defs/timestamp",
+      "description": "Set when demoted to stale, so a demotion never loses when the assertion was last true (Constitution II)."
+    },
+
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sourceMapping" },
+      "description": "Physical mappings. Never used as identity (Constitution VI)."
+    },
+
+    "grain": { "type": "string" },
+    "grain_verification": {
+      "type": "string",
+      "enum": ["attested"],
+      "description": "Grain is never data-provable. Constrained to 'attested' by design (Constitution III)."
+    },
+
+    "from": { "$ref": "#/$defs/endpoint" },
+    "to": { "$ref": "#/$defs/endpoint" },
+    "kind_of": {
+      "type": "string",
+      "enum": ["declared_fk", "inferred_fk", "semantic"]
+    },
+    "cardinality": {
+      "type": "string",
+      "enum": ["many_to_one", "one_to_one", "many_to_many"]
+    },
+    "join_sql": { "type": "string", "minLength": 1 },
+
+    "intent": { "type": "string" },
+    "source": { "$ref": "#/$defs/endpoint" },
+    "target": { "$ref": "#/$defs/endpoint" },
+    "hops": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/hop" }
+    },
+
+    "sql": { "type": "string", "minLength": 1 },
+    "owner": { "type": "string" },
+    "definition": { "type": "string" },
+
+    "published": { "type": "boolean", "default": false },
+    "published_by": { "type": "string" },
+    "published_at": { "$ref": "#/$defs/timestamp" },
+    "depends_on": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/slug" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "verification": { "const": "verified" } }, "required": ["verification"] },
+      "then": {
+        "required": ["evidence", "verified_at"],
+        "properties": { "evidence": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "verification": { "const": "attested" } }, "required": ["verification"] },
+      "then": { "required": ["attested_by"] }
+    },
+    {
+      "if": { "properties": { "verification": { "const": "stale" } }, "required": ["verification"] },
+      "then": { "required": ["last_known_good_at"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "resolution-path" } }, "required": ["kind"] },
+      "then": { "required": ["intent", "source", "target", "hops"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "relationship" } }, "required": ["kind"] },
+      "then": { "required": ["from", "to", "kind_of", "cardinality", "join_sql"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "metric" } }, "required": ["kind"] },
+      "then": { "required": ["sql", "definition", "owner"] }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "data-product" } }, "required": ["kind"] },
+      "then": { "required": ["owner", "published"] }
+    }
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "endpoint": {
+      "type": "object",
+      "required": ["entity", "attribute"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "$ref": "#/$defs/slug" },
+        "attribute": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "sourceMapping": {
+      "type": "object",
+      "required": ["relation", "column"],
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+){0,2}$",
+          "description": "Physical relation name, e.g. analytics.dim_customer. Present here and nowhere else, so identity stays vendor-neutral (Constitution VI)."
+        },
+        "column": { "type": "string", "minLength": 1 },
+        "data_type": { "type": "string" },
+        "adapter": { "type": "string" }
+      }
+    },
+    "hop": {
+      "type": "object",
+      "required": ["relationship", "direction"],
+      "additionalProperties": false,
+      "properties": {
+        "relationship": { "$ref": "#/$defs/slug" },
+        "direction": { "type": "string", "enum": ["forward", "backward"] },
+        "verified_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "sql", "result", "executed_at", "adapter"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["join_probe", "query_result", "distinct_containment", "schema_lookup"]
+        },
+        "sql": { "type": "string", "minLength": 1 },
+        "result": { "type": "string" },
+        "executed_at": { "$ref": "#/$defs/timestamp" },
+        "adapter": { "type": "string", "minLength": 1 },
+        "duration_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
